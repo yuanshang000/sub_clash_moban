@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <title>Node2Clash · 节点转 Clash 订阅生成器</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2.5" />
+        <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v10" />
+        <path d="m8 11 4 4 4-4" />
+        <path d="M5 19h14" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V5" />
+        <path d="m8 9 4-4 4 4" />
+        <path d="M5 19h14" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+        <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m8 8-4 4 4 4" />
+        <path d="m16 8 4 4-4 4" />
+        <path d="m13 5-2 14" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16" />
+        <path d="M9 7V5h6v2" />
+        <path d="M6.5 7l.8 12h9.4l.8-12" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4.5 4.5L19 7" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3 2.8 19.5h18.4L12 3Z" />
+        <path d="M12 9v5" />
+        <path d="M12 17.2v.3" />
+      </symbol>
+    </svg>
+
+    <div class="ambient" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <span>N2C</span>
+        </div>
+        <div class="brand-copy">
+          <h1>Node2Clash</h1>
+          <p>Base64 订阅解码 · 节点链接 / Clash YAML 导入 · 双规则模板</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="pill"><svg class="icon"><use href="#i-shield" /></svg><span id="badgeRules">617 条规则</span></span>
+        <span class="pill"><svg class="icon"><use href="#i-code" /></svg><span id="badgeGroups">12 个代理组</span></span>
+        <span class="pill pill-dot">纯前端 · 数据不上传</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <div class="step">STEP 01</div>
+            <h2>输入节点或订阅</h2>
+            <p>支持 Base64 订阅、节点链接，以及多段 proxies: YAML；链接和 YAML 可混合合并。</p>
+          </div>
+          <div class="head-actions">
+            <button id="sampleBtn" class="btn ghost" type="button">
+              <svg class="icon"><use href="#i-spark" /></svg>示例
+            </button>
+            <button id="clearBtn" class="btn ghost" type="button">
+              <svg class="icon"><use href="#i-trash" /></svg>清空
+            </button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <textarea
+            id="input"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="在这里粘贴 Base64 订阅、节点链接或 Clash YAML，例如：&#10;&#10;vmess://...&#10;vless://...&#10;trojan://...&#10;ss://...&#10;hysteria2://...&#10;&#10;proxies:&#10;  - name: 香港 01&#10;    type: vless&#10;    server: hk.example.com&#10;    port: 443&#10;    uuid: ...&#10;&#10;也可以把 .txt / .yaml 文件拖进来"
+          ></textarea>
+          <div class="drop-overlay" id="dropOverlay">
+            <svg class="icon big"><use href="#i-upload" /></svg>
+            <strong>松开鼠标，读取文件</strong>
+            <span>支持 .txt / .yaml / 任意文本文件</span>
+          </div>
+        </div>
+
+        <div class="input-foot">
+          <div class="input-meta">
+            <span id="inputCount">0 字符</span>
+            <span class="dot-sep"></span>
+            <span id="inputDetect" class="muted">等待输入</span>
+          </div>
+          <label class="file-link" for="fileInput">
+            <svg class="icon"><use href="#i-upload" /></svg>选择文件
+          </label>
+          <input id="fileInput" type="file" accept=".txt,.text,.conf,.yaml,.yml,text/plain,text/yaml" hidden />
+        </div>
+
+        <div class="template-field">
+          <label for="templateSelect">规则模板</label>
+          <div class="template-actions">
+            <select id="templateSelect" class="template-select">
+              <option value="lizi">源殇 · 617 条内置规则</option>
+              <option value="moban">ACL4SSR · clash_moban 规则集</option>
+            </select>
+            <button id="downloadTemplate" class="btn small ghost" type="button">下载源殇模板</button>
+          </div>
+        </div>
+
+        <button id="convertBtn" class="btn primary big" type="button">
+          <span id="convertSpinner" class="spinner" hidden></span>
+          <svg id="convertIcon" class="icon"><use href="#i-spark" /></svg>
+          <span id="convertLabel">解码并转换为 Clash</span>
+          <kbd>Ctrl</kbd><kbd>↵</kbd>
+        </button>
+
+        <div id="status" class="status" hidden></div>
+      </section>
+
+      <section class="panel result-panel" id="resultPanel">
+        <div class="panel-head result-head">
+          <div>
+            <div class="step">STEP 02</div>
+            <h2>生成结果</h2>
+            <p id="resultSummary">还没有生成内容</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="结果视图">
+            <button class="tab active" data-tab="yaml" role="tab" aria-selected="true" type="button">clash.yaml</button>
+            <button class="tab" data-tab="nodes" role="tab" aria-selected="false" type="button">节点</button>
+            <button class="tab" data-tab="info" role="tab" aria-selected="false" type="button">解码信息</button>
+          </div>
+        </div>
+
+        <div class="tab-panels">
+          <div class="tab-panel active" data-panel="yaml">
+            <div class="toolbar">
+              <span class="toolbar-stat" id="yamlStat">0 行 · 0 B</span>
+              <div class="toolbar-actions">
+                <button id="copyYaml" class="btn small" type="button" disabled>
+                  <svg class="icon"><use href="#i-copy" /></svg>复制
+                </button>
+                <button id="downloadYaml" class="btn small primary" type="button" disabled>
+                  <svg class="icon"><use href="#i-download" /></svg>下载 clash.yaml
+                </button>
+              </div>
+            </div>
+            <div class="code-view" id="yamlView">
+              <div class="empty-state">
+                <svg class="icon huge"><use href="#i-code" /></svg>
+                <strong>等待生成</strong>
+                <span>解析节点后，这里会显示完整的 clash.yaml</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="nodes">
+            <div class="toolbar">
+              <span class="toolbar-stat" id="nodeStat">0 个节点</span>
+              <div class="toolbar-actions">
+                <button id="copyNodes" class="btn small" type="button" disabled>
+                  <svg class="icon"><use href="#i-copy" /></svg>复制链接
+                </button>
+                <button id="downloadNodes" class="btn small" type="button" disabled>
+                  <svg class="icon"><use href="#i-download" /></svg>下载链接
+                </button>
+                <button id="downloadJson" class="btn small" type="button" disabled>
+                  <svg class="icon"><use href="#i-download" /></svg>JSON
+                </button>
+              </div>
+            </div>
+            <div class="node-list" id="nodeList">
+              <div class="empty-state">
+                <svg class="icon huge"><use href="#i-shield" /></svg>
+                <strong>暂无节点</strong>
+                <span>解析成功后会以卡片形式展示每个节点</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="info">
+            <div class="info-grid" id="infoGrid">
+              <div class="stat-card"><span>输入模式</span><strong id="statMode">—</strong></div>
+              <div class="stat-card"><span id="statLinksLabel">链接数量</span><strong id="statLinks">0</strong></div>
+              <div class="stat-card"><span>有效节点</span><strong id="statNodes">0</strong></div>
+              <div class="stat-card"><span>解析失败</span><strong id="statErrors">0</strong></div>
+              <div class="stat-card wide"><span>协议分布</span><strong id="statProtocols">—</strong></div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-head">
+                <h3>订阅信息</h3>
+                <span class="hint">Base64 解码后的非链接文本</span>
+              </div>
+              <div id="subInfo" class="sub-info">
+                <div class="muted">暂无订阅信息</div>
+              </div>
+            </div>
+            <div class="info-block">
+              <div class="info-block-head">
+                <h3>解码后的文本</h3>
+                <div class="toolbar-actions">
+                  <button id="copyDecoded" class="btn small" type="button" disabled>
+                    <svg class="icon"><use href="#i-copy" /></svg>复制
+                  </button>
+                  <button id="downloadDecoded" class="btn small" type="button" disabled>
+                    <svg class="icon"><use href="#i-download" /></svg>下载
+                  </button>
+                </div>
+              </div>
+              <pre id="decodedText" class="decoded-pre">暂无内容</pre>
+            </div>
+            <div class="info-block" id="errorBlock" hidden>
+              <div class="info-block-head">
+                <h3>解析失败</h3>
+                <span class="hint" id="errorCount"></span>
+              </div>
+              <ul id="errorList" class="error-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Node2Clash · 所有转换均在浏览器本地完成</span>
+      <span id="footerTemplate">规则模板来自 clash_lizi.yaml · 源殇代理组</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/template.js"></script>
+    <script src="js/template_moban.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/clash.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
