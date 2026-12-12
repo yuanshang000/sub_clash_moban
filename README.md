@@ -2,6 +2,10 @@
 
 把机场 Base64 订阅或节点链接转换成可直接使用的 `clash.yaml`。所有解析都在浏览器本地完成，不上传任何数据。
 
+## 在线使用
+
+<https://yuanshang000.github.io/sub_clash_moban/>
+
 ## 功能
 
 - **Base64 订阅解码**：自动识别标准 Base64 / URL-safe Base64，自动补齐 padding，并保留订阅里的流量、到期时间等文字信息。
